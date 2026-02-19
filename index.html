@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🧠 Laberinto Psicopedagógico · Máster Psicopedagogía</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ===== VARIABLES Y TEMAS ===== */
+        :root {
+            --bg-body: #1a3a32;
+            --bg-wrapper: rgba(12, 31, 28, 0.9);
+            --border: #3c7a6b;
+            --texto: #e2f0e7;
+            --acento: #57b8a0;
+            --nivel-bg: #1f463f;
+            --btn: #468a7a;
+            --btn-border: #235347;
+            --card-bg: #1f403a;
+            --card-border: #57b8a0;
+            --feedback-bg: #0e2924;
+            --feedback-border: #f5b85b;
+            --descubrimiento: #7a8c4b;
+            --desafio: #3d735f;
+            --examen: #9e5e4a;
+        }
+        body.tema-contraste { --bg-body: #000; --bg-wrapper: #1e1e1e; --border: #ff0; --texto: #fff; --acento: #ff0; --nivel-bg: #333; --btn: #000088; --btn-border: #ff0; --card-bg: #222; --card-border: #ff0; --feedback-bg: #111; --feedback-border: #ff0; }
+        body.tema-oscuro { --bg-body: #121212; --bg-wrapper: #1e1e1e; --border: #bb86fc; --texto: #e0e0e0; --acento: #bb86fc; --nivel-bg: #2c2c2c; --btn: #6200ee; --btn-border: #3700b3; --card-bg: #1e1e1e; --card-border: #bb86fc; --feedback-bg: #2c2c2c; --feedback-border: #03dac6; }
+        body.tema-sepia { --bg-body: #fbf0d9; --bg-wrapper: #f4e6c7; --border: #b08968; --texto: #5e4b3c; --acento: #a5714e; --nivel-bg: #ead9c4; --btn: #b08968; --btn-border: #7a5a44; --card-bg: #f1e2d2; --card-border: #b08968; --feedback-bg: #e6d5b8; --feedback-border: #b97c4b; }
+        body.tema-oceano { --bg-body: #003153; --bg-wrapper: #1a4b6d; --border: #7fcdcd; --texto: #e0f2fe; --acento: #40e0d0; --nivel-bg: #2a6478; --btn: #008b8b; --btn-border: #00688b; --card-bg: #1e5a6c; --card-border: #40e0d0; --feedback-bg: #0a3b4a; --feedback-border: #ffd700; }
+        body.tema-bosque { --bg-body: #2b4b34; --bg-wrapper: #3a6b47; --border: #a7d489; --texto: #f1f9e6; --acento: #a4d65e; --nivel-bg: #4e7a4a; --btn: #5a8f4c; --btn-border: #3d6b39; --card-bg: #3a7041; --card-border: #c1e1ac; --feedback-bg: #1e4028; --feedback-border: #ffb347; }
+        body.tema-atardecer { --bg-body: #2c1e3a; --bg-wrapper: #4a2c4a; --border: #f4a261; --texto: #ffeac5; --acento: #ffb347; --nivel-bg: #5e3a4a; --btn: #c45a4a; --btn-border: #9d3a3a; --card-bg: #5a3e4a; --card-border: #e69a5a; --feedback-bg: #3a1e2a; --feedback-border: #ffc857; }
+        body.tema-lavanda { --bg-body: #6a4c7a; --bg-wrapper: #7e5a8a; --border: #e0b0ff; --texto: #f3e5f5; --acento: #d4a5ff; --nivel-bg: #8a6c9a; --btn: #9b7cb0; --btn-border: #6a4a7a; --card-bg: #836a9a; --card-border: #eac0ff; --feedback-bg: #4a3a5a; --feedback-border: #f3b3c1; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; transition: background 0.2s, color 0.2s; }
+        body.reducir-animaciones * { transition: none !important; }
+        body { background: var(--bg-body); color: var(--texto); padding: 20px; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .modo-enfoque .btn:focus, .modo-enfoque .opcion-btn:focus { outline: 4px solid #ffbf00 !important; outline-offset: 4px; }
+        .escape-wrapper { max-width: 1300px; width: 100%; background: var(--bg-wrapper); backdrop-filter: blur(8px); border-radius: 48px; padding: 32px; box-shadow: 0 25px 40px -10px black; border: 1px solid var(--border); }
+
+        /* ===== ACCESIBILIDAD ===== */
+        .accesibilidad-panel { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 24px; background: var(--nivel-bg); padding: 16px 24px; border-radius: 60px; border: 1px solid var(--border); }
+        .color-selector, .texto-control, .voz-control, .anim-control, .enfoque-control { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        select, button { background: var(--btn); color: white; border: none; padding: 8px 16px; border-radius: 40px; font-weight: 600; border-bottom: 3px solid var(--btn-border); cursor: pointer; transition: 0.1s; }
+        select { background: var(--nivel-bg); color: var(--texto); border: 1px solid var(--border); }
+        button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        /* ===== RECURSOS ===== */
+        .recursos { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+        .puntos, .pistas, .tiempo { background: var(--nivel-bg); padding: 10px 22px; border-radius: 60px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.2rem; border: 1px solid var(--border); }
+
+        /* ===== PORTADA ===== */
+        .portada {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .portada h1 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: var(--acento);
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+        .portada .subtitulo {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        .portada .mensaje-bienvenida {
+            background: var(--card-bg);
+            border-radius: 32px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 12px solid var(--acento);
+            text-align: left;
+        }
+        .portada .mensaje-bienvenida p {
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        .portada .tipos-salas {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+        .portada .tipo-sala {
+            background: var(--nivel-bg);
+            padding: 20px;
+            border-radius: 24px;
+            flex: 1 1 200px;
+            border: 2px solid var(--border);
+        }
+        .portada .tipo-sala i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--acento);
+        }
+        .portada .btn-entrar {
+            font-size: 1.8rem;
+            padding: 20px 50px;
+            background: var(--acento);
+            border-bottom-color: #1e515a;
+            margin-top: 20px;
+        }
+        .portada .btn-entrar:hover {
+            transform: scale(1.05);
+        }
+
+        /* ===== MAPA DE SALAS ===== */
+        .mapa-titulo { font-size: 1.6rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--acento); padding-bottom: 12px; }
+        .mapa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .sala { background: var(--card-bg); border-radius: 24px; padding: 20px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; gap: 8px; border: 2px solid var(--border); position: relative; box-shadow: 0 6px 0 rgba(0,0,0,0.3); }
+        .sala:hover { transform: scale(1.02); border-color: var(--acento); }
+        .sala.bloqueada { opacity: 0.6; filter: grayscale(0.7); pointer-events: none; border-color: #666; box-shadow: none; }
+        .sala.completada { background: linear-gradient(145deg, #1e4a3a, #1a3a32); border-color: #7ed957; }
+        .sala-icono { font-size: 2.5rem; text-align: center; }
+        .sala-titulo { font-weight: 700; font-size: 1.2rem; }
+        .sala-desc { font-size: 0.85rem; opacity: 0.9; }
+        .sala-req { font-size: 0.8rem; background: rgba(0,0,0,0.5); padding: 6px; border-radius: 20px; margin-top: 6px; text-align: center; }
+        .sala-puntos { font-weight: 600; color: gold; margin-top: 4px; }
+        .sala-candado { position: absolute; top: 10px; right: 15px; font-size: 1.4rem; opacity: 0.8; }
+
+        /* ===== SALA ACTIVA ===== */
+        .sala-activa { background: var(--card-bg); border-radius: 32px; padding: 32px; margin-top: 20px; border: 2px solid var(--acento); }
+        .btn-volver { margin-bottom: 20px; background: transparent; border: 2px solid var(--border); color: var(--texto); }
+        .pregunta { font-size: 1.3rem; margin-bottom: 24px; }
+        .sala-imagen { display: flex; justify-content: center; margin-bottom: 20px; font-size: 4rem; }
+        .opciones { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+        .opcion-btn { background: var(--nivel-bg); padding: 16px 24px; border-radius: 60px; cursor: pointer; border: 2px solid transparent; }
+        .opcion-btn:hover { border-color: var(--acento); }
+        .opcion-btn.seleccionado { border: 3px solid var(--acento); background: var(--btn); }
+        .feedback { background: var(--feedback-bg); border-left: 12px solid var(--feedback-border); padding: 20px; border-radius: 20px; margin: 20px 0; }
+        .oculto { display: none; }
+
+        /* ===== DIPLOMA ===== */
+        .diploma { text-align: center; animation: aparecer 0.5s; }
+        .diploma i { font-size: 5rem; color: gold; }
+        @keyframes aparecer { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        footer { margin-top: 40px; text-align: center; color: var(--texto); opacity: 0.8; }
+        .btn-pista { background: #a3925c; border-bottom-color: #605233; }
+        .btn-reinicio { background: #5f5f7a; border-bottom-color: #3a3a4f; }
+    </style>
+</head>
+<body id="body">
+    <div class="escape-wrapper">
+        <!-- ========== PANEL DE ACCESIBILIDAD (SIEMPRE VISIBLE) ========= -->
+        <div class="accesibilidad-panel">
+            <div class="color-selector">
+                <span>🎨 Esquema</span>
+                <select id="selectorColor">
+                    <option value="original">🌿 Original</option>
+                    <option value="contraste">⚡ Alto Contraste</option>
+                    <option value="oscuro">🌙 Oscuro</option>
+                    <option value="sepia">📜 Sepia</option>
+                    <option value="oceano">🌊 Océano</option>
+                    <option value="bosque">🌲 Bosque</option>
+                    <option value="atardecer">🌅 Atardecer</option>
+                    <option value="lavanda">💜 Lavanda</option>
+                </select>
+            </div>
+            <div class="texto-control">
+                <span>📏 Texto</span>
+                <button id="disminuirTexto">A-</button>
+                <span id="tamanoTexto">100%</span>
+                <button id="aumentarTexto">A+</button>
+            </div>
+            <div class="voz-control">
+                <span>🔊 Lector</span>
+                <button id="activarVoz">🔘 Activar</button>
+            </div>
+            <div class="anim-control">
+                <span>🎬 Animaciones</span>
+                <button id="reducirAnim">Reducir</button>
+            </div>
+            <div class="enfoque-control">
+                <span>🎯 Modo Enfoque</span>
+                <button id="modoEnfoque">Activar</button>
+            </div>
+            <div class="enfoque-control">
+                <button id="restaurarDefaults">🔄 Restaurar Valores</button>
+            </div>
+        </div>
+
+        <!-- ========== RECURSOS (PUNTOS, PISTAS - VISIBLES SOLO EN EL JUEGO) ========= -->
+        <div id="recursosJuego" class="recursos oculto">
+            <div class="puntos">⭐ Puntos: <span id="puntosTotales">0</span></div>
+            <div class="pistas">💡 Pistas: <span id="pistasTotales">0</span></div>
+            <div class="tiempo">⏱️ <span id="tiempoDisplay">00:00</span></div>
+            <button id="reiniciarBtn" class="btn-reinicio">🔄 Reiniciar</button>
+        </div>
+
+        <!-- ========== PORTADA DE BIENVENIDA ========= -->
+        <div id="portadaContainer" class="portada">
+            <h1>🧠 LABERINTO PSICOPEDAGÓGICO</h1>
+            <div class="subtitulo">Un Escape Room Digital Interactivo</div>
+            
+            <div class="mensaje-bienvenida">
+                <p>🎯 <strong>Bienvenido/a, futuro/a psicopedagogo/a.</strong></p>
+                <p>Estás a punto de adentrarte en un laberinto profesional donde cada sala representa un desafío diferente relacionado con la <strong>evaluación e intervención en dificultades de aprendizaje</strong>. Explora 15 salas únicas que incluyen <strong>desafíos prácticos</strong>, <strong>descubrimientos teóricos</strong> y un <strong>examen final</strong>.</p>
+            </div>
+
+            <div style="background: var(--card-bg); border-radius: 32px; padding: 30px; margin-bottom: 30px; text-align: left;">
+                <p style="font-size:1.3rem; margin-bottom:16px;">🗺️ <strong>Tu Misión</strong></p>
+                <p style="margin-bottom:16px; font-size:1.1rem;">Explora las diferentes salas del laberinto, resuelve los desafíos sobre casos reales, descubre pistas ocultas en los descubrimientos teóricos y supera el examen final. Puedes moverte libremente entre las salas desde el mapa central.</p>
+                
+                <p style="font-size:1.2rem; margin: 30px 0 20px 0;"><strong>Tipos de salas:</strong></p>
+                <div class="tipos-salas">
+                    <div class="tipo-sala">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3 style="margin-bottom:8px;">🔴 Desafío</h3>
+                        <p>Toma decisiones y resuelve dilemas profesionales (10 salas)</p>
+                    </div>
+                    <div class="tipo-sala">
+                        <i class="fas fa-gem"></i>
+                        <h3 style="margin-bottom:8px;">💎 Descubrimiento</h3>
+                        <p>Encuentra pistas y conocimiento teórico (5 salas)</p>
+                    </div>
+                    <div class="tipo-sala">
+                        <i class="fas fa-trophy"></i>
+                        <h3 style="margin-bottom:8px;">🏆 Examen Final</h3>
+                        <p>Demuestra lo aprendido (1 sala)</p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btnEntrar" class="btn btn-entrar">🚀 Entrar al Laberinto</button>
+        </div>
+
+        <!-- ========== CONTENEDOR DEL JUEGO (MAPA + SALAS) INICIALMENTE OCULTO ========= -->
+        <div id="juegoContainer" class="oculto">
+            <!-- MAPA DE SALAS -->
+            <div id="mapaContainer">
+                <div class="mapa-titulo">
+                    🗺️ Laberinto Psicopedagógico
+                    <span style="font-size:1rem; margin-left:auto;">🔓 10 desafíos · 5 descubrimientos · 1 examen</span>
+                </div>
+                <div id="mapaGrid" class="mapa-grid"></div>
+            </div>
+
+            <!-- CONTENEDOR DE SALA ACTIVA (OCULTO AL INICIO DEL JUEGO) -->
+            <div id="salaActivaContainer" class="sala-activa oculto">
+                <button id="volverMapaBtn" class="btn-volver">← Volver al mapa</button>
+                <div id="salaContenido"></div>
+            </div>
+        </div>
+
+        <footer>
+            🧪 Máster Psicopedagogía · Evaluación e Intervención en Dificultades de Aprendizaje
+        </footer>
+    </div>
+
+    <script>
+        // ------------------------------------------------------------
+        //   BASE DE DATOS - 15 SALAS (completo)
+        // ------------------------------------------------------------
+        const salasData = [
+            // DESCUBRIMIENTOS (5)
+            { id: 'd1', tipo: 'descubrimiento', titulo: '📚 Biblioteca del Saber', descripcion: 'Principios del DUA y evaluación flexible.',
+              icono: '📚', imagen: '<i class="fas fa-book-open"></i>',
+              contenido: '¿Cuál es el principio del DUA que se relaciona con la "evaluación flexible"?', 
+              opciones: ['Múltiples formas de representación', 'Múltiples formas de acción y expresión', 'Múltiples formas de implicación', 'Todos los anteriores'],
+              correcta: 3, explicacion: '✅ La evaluación flexible se apoya en los tres principios.', pista: 'CAST (2018).' },
+            { id: 'd2', tipo: 'descubrimiento', titulo: '🔍 Observatorio', descripcion: 'Sesgos inconscientes en evaluación.',
+              icono: '🔍', imagen: '<i class="fas fa-binoculars"></i>',
+              contenido: 'Verdadero o falso: El "efecto halo" puede distorsionar la evaluación psicopedagógica.', 
+              opciones: ['Verdadero', 'Falso'], correcta: 0, explicacion: '✅ Verdadero. Efecto halo: un rasgo positivo influye en la percepción global.', pista: 'Ej: simpatía sobreestima competencias.' },
+            { id: 'd3', tipo: 'descubrimiento', titulo: '🪞 Sala de los Espejos', descripcion: 'Estereotipos de género y DA.',
+              icono: '🪞', imagen: '<i class="fas fa-venus-mars"></i>',
+              contenido: '¿Qué afirmación es correcta sobre la identificación de DA y género?', 
+              opciones: ['Niños: más diagnosticados con dislexia', 'Niñas: más diagnosticadas con TDAH', 'No hay diferencias', 'El género no influye'],
+              correcta: 0, explicacion: '✅ Los niños son derivados con más frecuencia por dislexia.', pista: 'Las niñas suelen compensar y pasar desapercibidas.' },
+            { id: 'd4', tipo: 'descubrimiento', titulo: '📖 Archivo Histórico', descripcion: 'Evolución del concepto de DA.',
+              icono: '📖', imagen: '<i class="fas fa-scroll"></i>',
+              contenido: 'Ordena cronológicamente estos hitos (antiguo → reciente):', 
+              tipo: 'orden', opciones: ['Kirk acuña "learning disabilities"', 'DSM-5 integra trastornos', 'Ley Educación para Todos (EE.UU.)', 'Informe Warnock'],
+              respuesta: [0,2,3,1], explicacion: '✅ 1963 Kirk, 1975 Ley, 1978 Warnock, 2013 DSM-5.', pista: 'El término DA nace en los 60.' },
+            { id: 'd5', tipo: 'descubrimiento', titulo: '🧪 Laboratorio', descripcion: 'Estrategias innovadoras.',
+              icono: '🧪', imagen: '<i class="fas fa-flask"></i>',
+              contenido: 'Intervención con mayor evidencia en dificultades lectoras:', 
+              opciones: ['Entrenamiento perceptivo-visual', 'Instrucción fonológica sistemática', 'Colorear', 'Terapia auditiva'],
+              correcta: 1, explicacion: '✅ Instrucción fonológica explícita (National Reading Panel).', pista: 'Conciencia fonológica + grafema-fonema.' },
+
+            // DESAFÍOS (10)
+            { id: 'c1', tipo: 'desafio', unidad: 1, dificultad: 'facil', titulo: '📋 El Informe Perdido', descripcion: 'Unidad 1: Elaboración de informes.',
+              icono: '📋', imagen: '<i class="fas fa-file-alt"></i>',
+              contenido: 'Propósito principal del informe psicopedagógico según LOMLOE:', 
+              opciones: ['Diagnosticar un trastorno', 'Orientar la intervención', 'Determinar el CI', 'Clasificar al alumno'],
+              correcta: 1, explicacion: '✅ Orientar la intervención y ajustar la respuesta educativa.', pista: 'Art. 7.2 LOMLOE.', puntos: 10 },
+            { id: 'c2', tipo: 'desafio', unidad: 2, dificultad: 'facil', titulo: '🧩 Laberinto Conceptual', descripcion: 'Unidad 2: Delimitación DA.',
+              icono: '🧩', imagen: '<i class="fas fa-puzzle-piece"></i>',
+              contenido: 'Diferencia entre "dificultades de aprendizaje" y "trastorno específico" (DSM-5):', 
+              opciones: ['Son sinónimos', 'Trastorno: déficit neurobiológico; Dificultades: factores contextuales', 'Las dificultades son más graves', 'El trastorno solo afecta a la lectura'],
+              correcta: 1, explicacion: '✅ El trastorno tiene base neurobiológica; las dificultades pueden ser contextuales.', pista: 'Códigos V vs. categorías diagnósticas.', puntos: 10 },
+            { id: 'c3', tipo: 'desafio', unidad: 3, dificultad: 'facil', titulo: '🔤 Aula de Letras', descripcion: 'Unidad 3: Dislexia.',
+              icono: '🔤', imagen: '<i class="fas fa-font"></i>',
+              contenido: 'Un alumno lee "pato" como "bato". ¿Proceso que falla?', 
+              opciones: ['Ruta léxica', 'Ruta fonológica', 'Comprensión', 'Velocidad'],
+              correcta: 1, explicacion: '✅ Confusión de letras similares fonéticamente: ruta fonológica.', pista: 'Conversión grafema-fonema.', puntos: 10 },
+            { id: 'c4', tipo: 'desafio', unidad: 4, dificultad: 'facil', titulo: '🧮 Taller de Números', descripcion: 'Unidad 4: Discalculia.',
+              icono: '🧮', imagen: '<i class="fas fa-calculator"></i>',
+              contenido: 'Problema más complejo para alumnos con discalculia en Primaria:', 
+              opciones: ['Cambio', 'Combinación', 'Comparación', 'Igualación'],
+              correcta: 3, explicacion: '✅ Igualación implica relación inversa.', pista: 'Ej: "Juan tiene 5, ¿cuántas debe ganar para tener 8?"', puntos: 10 },
+            { id: 'c5', tipo: 'desafio', unidad: 5, dificultad: 'medio', titulo: '⚡ Salón del Movimiento', descripcion: 'Unidad 5: TDAH.',
+              icono: '⚡', imagen: '<i class="fas fa-child"></i>',
+              contenido: 'Intervención psicoeducativa con mayor respaldo empírico para TDAH en aula:', 
+              opciones: ['Autoinstrucciones + modificación de contingencias', 'Dieta sin gluten', 'Tareas más largas', 'Medicación exclusiva'],
+              correcta: 0, explicacion: '✅ Técnicas cognitivo-conductuales.', pista: 'Autorregulación y refuerzo positivo.', puntos: 15 },
+            { id: 'c6', tipo: 'desafio', unidad: 6, dificultad: 'medio', titulo: '🧠 Rincón del Neuropsicólogo', descripcion: 'Unidad 6: Aptitudes cognitivas.',
+              icono: '🧠', imagen: '<i class="fas fa-brain"></i>',
+              contenido: 'Enfoque actual recomendado sobre el uso del CI:', 
+              opciones: ['CI como criterio de exclusión', 'Análisis de perfiles (PSW)', 'CI como único predictor', 'No usar pruebas'],
+              correcta: 1, explicacion: '✅ Análisis de fortalezas/debilidades para orientar.', pista: 'Modelo de discrepancias abandonado.', puntos: 15 },
+            { id: 'c7', tipo: 'desafio', unidad: 7, dificultad: 'medio', titulo: '❤️ Jardín Emocional', descripcion: 'Unidad 7: Factores afectivo-motivacionales.',
+              icono: '❤️', imagen: '<i class="fas fa-heart"></i>',
+              contenido: 'Atribución: "Es que soy tonto, nunca aprobaré"', 
+              opciones: ['Interna, estable, incontrolable', 'Interna, inestable, controlable', 'Externa, estable, incontrolable', 'Externa, inestable, controlable'],
+              correcta: 0, explicacion: '✅ Indefensión aprendida: capacidad (interna, estable, incontrolable).', pista: 'Weiner.', puntos: 15 },
+            { id: 'c8', tipo: 'desafio', unidad: 8, dificultad: 'medio', titulo: '🛠️ Taller de Estrategias', descripcion: 'Unidad 8: Estrategias de aprendizaje.',
+              icono: '🛠️', imagen: '<i class="fas fa-tools"></i>',
+              contenido: 'Secuencia del modelo de autorregulación de Zimmerman:', 
+              tipo: 'orden', opciones: ['Ejecución', 'Planificación', 'Autorreflexión'], 
+              respuesta: [1,0,2], explicacion: '✅ Planificación → Ejecución → Autorreflexión.', pista: 'Antes, durante, después.', puntos: 15 },
+            { id: 'c9', tipo: 'desafio', unidad: 9, dificultad: 'dificil', titulo: '📉 Aula del Bajo Rendimiento', descripcion: 'Unidad 9: Problemas escolares.',
+              icono: '📉', imagen: '<i class="fas fa-chart-line"></i>',
+              contenido: 'Diferencia fundamental entre bajo rendimiento y trastorno específico:', 
+              opciones: ['Bajo rendimiento es transitorio', 'Trastorno: resistencia a intervención y base neurobiológica', 'Bajo rendimiento solo afecta a una materia', 'No hay diferencia'],
+              correcta: 1, explicacion: '✅ El trastorno no responde a intervención genérica.', pista: 'Criterio RTI.', puntos: 20 },
+            { id: 'c10', tipo: 'desafio', unidad: 10, dificultad: 'dificil', titulo: '🌐 Refugio del Caso Complejo', descripcion: 'Unidad 10: Múltiples indicadores.',
+              icono: '🌐', imagen: '<i class="fas fa-globe"></i>',
+              contenido: 'Enfoque prioritario ante dislexia + ansiedad + absentismo + familia desestructurada:', 
+              opciones: ['Tratamiento farmacológico', 'Intervención multimodal y coordinada', 'Derivación a servicios sociales', 'Repetir curso'],
+              correcta: 1, explicacion: '✅ Abordaje multicomponente.', pista: 'Ninguna intervención única basta.', puntos: 20 },
+
+            // EXAMEN FINAL
+            { id: 'exam', tipo: 'examen', titulo: '🏆 Templo del Conocimiento', descripcion: 'Examen final: 10 preguntas.',
+              icono: '🏆', imagen: '<i class="fas fa-graduation-cap"></i>',
+              contenido: 'Examen final. Demuestra tu dominio.' }
+        ];
+
+        // ------------------------------------------------------------
+        //   PREGUNTAS PARA EXAMEN
+        // ------------------------------------------------------------
+        const examenPreguntas = [
+            { pregunta: '¿Qué autor acuñó "learning disabilities" en 1963?', opciones: ['Kirk', 'Warnock', 'Vygotsky', 'Feuerstein'], correcta: 0, explicacion: 'Samuel Kirk.' },
+            { pregunta: 'Según DSM-5, ¿cuál NO es criterio para trastorno específico del aprendizaje?', opciones: ['Dificultades persistentes ≥6 meses', 'CI inferior a 70', 'Inicio en edad escolar', 'No explicado por otras condiciones'], correcta: 1, explicacion: 'El CI no es criterio.' },
+            { pregunta: 'Modelo de evaluación que se centra en interacción alumno-entorno:', opciones: ['Clínico', 'Déficits', 'Ecológico-funcional', 'Psicométrico'], correcta: 2, explicacion: 'Evalúa contextos y apoyos.' },
+            { pregunta: 'Prevalencia estimada de dislexia:', opciones: ['1-2%', '5-10%', '15-20%', '25-30%'], correcta: 1, explicacion: '5-10%.' },
+            { pregunta: 'TDAH se caracteriza por:', opciones: ['Inatención y/o hiperactividad-impulsividad', 'Dificultades lectoras', 'Problemas de cálculo', 'Alteraciones del lenguaje'], correcta: 0, explicacion: 'DSM-5.' },
+            { pregunta: 'Adaptación más adecuada para disgrafía:', opciones: ['Más tiempo', 'Uso de ordenador', 'Lectura en voz alta', 'Problemas más cortos'], correcta: 1, explicacion: 'Reduce carga motriz.' },
+            { pregunta: '¿Qué es la indefensión aprendida?', opciones: ['Atribuir éxito a capacidad', 'Creer que no se puede controlar el resultado', 'Atribuir fracaso a falta de esfuerzo', 'Estrategia de autorregulación'], correcta: 1, explicacion: 'Seligman.' },
+            { pregunta: '¿Cuál NO es principio del DUA?', opciones: ['Múltiples formas de representación', 'Múltiples formas de acción y expresión', 'Múltiples formas de evaluación estandarizada', 'Múltiples formas de implicación'], correcta: 2, explicacion: 'DUA promueve evaluación flexible.' },
+            { pregunta: '¿Qué es la discalculia?', opciones: ['Dificultad lectora', 'Dificultad en cálculo y procesamiento numérico', 'Dificultad escritora', 'Dificultad comprensión oral'], correcta: 1 },
+            { pregunta: 'Ley española que introduce "barreras para el aprendizaje":', opciones: ['LOGSE', 'LOE', 'LOMLOE', 'LOMCE'], correcta: 2, explicacion: 'LOMLOE 2020.' },
+            { pregunta: 'Diferencia entre problemas escolares y trastorno:', opciones: ['Gravedad', 'Base neurobiológica vs contextual', 'Edad de inicio', 'Respuesta al tratamiento'], correcta: 1 },
+            { pregunta: 'Autor de la teoría de las atribuciones:', opciones: ['Piaget', 'Weiner', 'Bandura', 'Vygotsky'], correcta: 1 },
+            { pregunta: '¿Qué NO es función ejecutiva?', opciones: ['Memoria de trabajo', 'Inhibición', 'Flexibilidad cognitiva', 'Conciencia fonológica'], correcta: 3 },
+            { pregunta: '¿Qué significa RTI?', opciones: ['Modelo de prevención y detección temprana', 'Test de inteligencia', 'Adaptación curricular', 'Fármaco'], correcta: 0 },
+            { pregunta: 'Intervención más eficaz en comprensión lectora:', opciones: ['Entrenamiento en velocidad', 'Estrategias metacognitivas', 'Copiar textos', 'Lectura repetida'], correcta: 1 }
+        ];
+
+        // ------------------------------------------------------------
+        //   SONIDOS
+        // ------------------------------------------------------------
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        function playSonido(tipo) {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            if (tipo === 'acierto') { osc.frequency.value = 800; gain.gain.value = 0.3; osc.start(); osc.stop(audioCtx.currentTime + 0.2); }
+            else { osc.frequency.value = 300; gain.gain.value = 0.2; osc.start(); osc.stop(audioCtx.currentTime + 0.15); }
+        }
+
+        // ------------------------------------------------------------
+        //   ESTADO DEL JUEGO (SOLO CUANDO SE ENTRA)
+        // ------------------------------------------------------------
+        let juego = {
+            puntos: 0,
+            pistas: 0,
+            salasCompletadas: [],
+            descubrimientosCompletados: 0,
+            desafiosCompletados: 0,
+        };
+
+        // Requisitos de desbloqueo
+        const requisitos = {
+            'c1':[], 'c2':[], 'c3':[], 'c4':[],
+            'c5':{d:1}, 'c6':{d:1}, 'c7':{d:2}, 'c8':{d:2},
+            'c9':{d:3, des:6}, 'c10':{d:4, des:7},
+            'exam':{d:5, des:8}
+        };
+
+        // ------------------------------------------------------------
+        //   ACCESIBILIDAD
+        // ------------------------------------------------------------
+        let synth = window.speechSynthesis, vozActiva = false;
+        function hablar(t) { if (vozActiva && synth) { let u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; synth.speak(u); } }
+        let tamanoActual = 100;
+        function actualizarTamanoTexto() { document.body.style.fontSize = tamanoActual+'%'; document.getElementById('tamanoTexto').innerText = tamanoActual+'%'; }
+        function aplicarTema(t) { document.body.className = ''; if(t==='contraste') document.body.classList.add('tema-contraste'); else if(t==='oscuro') document.body.classList.add('tema-oscuro'); else if(t==='sepia') document.body.classList.add('tema-sepia'); else if(t==='oceano') document.body.classList.add('tema-oceano'); else if(t==='bosque') document.body.classList.add('tema-bosque'); else if(t==='atardecer') document.body.classList.add('tema-atardecer'); else if(t==='lavanda') document.body.classList.add('tema-lavanda'); }
+        function restaurarDefaults() {
+            // Tema original
+            document.body.className = '';
+            document.getElementById('selectorColor').value = 'original';
+            // Tamaño texto 100%
+            tamanoActual = 100;
+            actualizarTamanoTexto();
+            // Desactivar voz
+            vozActiva = false;
+            document.getElementById('activarVoz').innerText = '🔘 Activar';
+            // Quitar reducción animaciones
+            document.body.classList.remove('reducir-animaciones');
+            document.getElementById('reducirAnim').innerText = 'Reducir animaciones';
+            // Quitar modo enfoque
+            document.body.classList.remove('modo-enfoque');
+            document.getElementById('modoEnfoque').innerText = 'Activar enfoque';
+        }
+
+        // ------------------------------------------------------------
+        //   FUNCIONES DEL MAPA Y SALAS (IGUAL QUE ANTES)
+        // ------------------------------------------------------------
+        function salaAccesible(id) {
+            if (juego.salasCompletadas.includes(id)) return true;
+            if (id.startsWith('c')) {
+                if (['c1','c2','c3','c4'].includes(id)) return true;
+                const req = requisitos[id];
+                if (!req) return true;
+                if (req.d && juego.descubrimientosCompletados < req.d) return false;
+                if (req.des && juego.desafiosCompletados < req.des) return false;
+                return true;
+            }
+            if (id.startsWith('d')) return true;
+            if (id === 'exam') return (juego.descubrimientosCompletados >= 5 && juego.desafiosCompletados >= 8);
+            return true;
+        }
+
+        function renderMapa() {
+            const grid = document.getElementById('mapaGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            salasData.forEach(sala => {
+                const accesible = salaAccesible(sala.id);
+                const completada = juego.salasCompletadas.includes(sala.id);
+                const bloqueada = !accesible && !completada;
+                let clases = `sala ${sala.tipo} ${bloqueada ? 'bloqueada' : ''} ${completada ? 'completada' : ''}`;
+                let candado = bloqueada ? '<span class="sala-candado">🔒</span>' : (completada ? '<span class="sala-candado">✅</span>' : '');
+                let reqTexto = '';
+                if (sala.id === 'exam' && !accesible && !completada) reqTexto = '🔒 5 descubrimientos y 8 desafíos';
+                else if (sala.tipo === 'desafio' && requisitos[sala.id] && !accesible && !completada) {
+                    const r = requisitos[sala.id];
+                    if (r.d) reqTexto += `🔓 Requiere ${r.d} descubrimiento(s) `;
+                    if (r.des) reqTexto += `y ${r.des} desafío(s)`;
+                }
+                let puntosSala = sala.puntos ? `+${sala.puntos} ⭐` : (sala.tipo==='descubrimiento' ? '+5 ⭐ +1 💡' : '');
+                const salaHTML = `
+                    <div class="${clases}" data-id="${sala.id}">
+                        ${candado}
+                        <div class="sala-icono">${sala.icono}</div>
+                        <div class="sala-titulo">${sala.titulo}</div>
+                        <div class="sala-desc">${sala.descripcion}</div>
+                        ${reqTexto ? `<div class="sala-req">${reqTexto}</div>` : ''}
+                        <div class="sala-puntos">${puntosSala}</div>
+                    </div>
+                `;
+                grid.innerHTML += salaHTML;
+            });
+            document.querySelectorAll('.sala:not(.bloqueada)').forEach(el => {
+                el.addEventListener('click', () => abrirSala(el.dataset.id));
+            });
+        }
+
+        function abrirSala(id) {
+            document.getElementById('mapaContainer').classList.add('oculto');
+            document.getElementById('salaActivaContainer').classList.remove('oculto');
+            renderSala(id);
+        }
+
+        function volverMapa() {
+            document.getElementById('mapaContainer').classList.remove('oculto');
+            document.getElementById('salaActivaContainer').classList.add('oculto');
+            renderMapa();
+            guardarProgreso();
+        }
+
+        let opcionSeleccionada = null, ordenSeleccion = [], examenPreguntasActuales = [], examenIndice = 0;
+
+        function renderSala(id) {
+            const sala = salasData.find(s => s.id === id);
+            if (!sala) return;
+            let html = `<div class="sala-imagen">${sala.imagen}</div>`;
+            html += `<h2>${sala.titulo}</h2>`;
+            if (sala.id === 'exam') {
+                if (juego.salasCompletadas.includes('exam')) {
+                    html += `<div class="feedback">🏆 Ya superaste el examen. ¡Enhorabuena!</div>`;
+                    document.getElementById('salaContenido').innerHTML = html;
+                    return;
+                }
+                examenPreguntasActuales = [...examenPreguntas].sort(()=>Math.random()-0.5).slice(0,10);
+                examenIndice = 0;
+                html += `<div id="examenContenedor"></div>`;
+                document.getElementById('salaContenido').innerHTML = html;
+                renderPreguntaExamen();
+                return;
+            }
+            if (juego.salasCompletadas.includes(id)) {
+                html += `<div class="feedback">✅ Ya superaste esta sala.</div>`;
+                document.getElementById('salaContenido').innerHTML = html;
+                return;
+            }
+            html += `<div class="pregunta">${sala.contenido}</div>`;
+            html += `<div id="opcionesSala" class="opciones"></div>`;
+            html += `<div id="feedbackSala" class="feedback oculto"></div>`;
+            html += `<div style="display:flex; gap:16px; margin-top:24px;">`;
+            if (sala.tipo !== 'examen') html += `<button id="btnPistaSala" class="btn-pista" ${juego.pistas<=0?'disabled':''}>💡 Usar pista (${juego.pistas})</button>`;
+            html += `<button id="btnComprobarSala">🔍 Comprobar</button>`;
+            html += `</div>`;
+            document.getElementById('salaContenido').innerHTML = html;
+
+            const opcionesDiv = document.getElementById('opcionesSala');
+            if (sala.tipo === 'orden') {
+                let mezcla = [...sala.opciones];
+                for (let i=mezcla.length-1; i>0; i--) { let j = Math.floor(Math.random()*(i+1)); [mezcla[i], mezcla[j]] = [mezcla[j], mezcla[i]]; }
+                mezcla.forEach(opt => {
+                    const btn = document.createElement('div');
+                    btn.className = 'opcion-btn'; btn.innerText = opt; btn.dataset.valor = opt;
+                    btn.onclick = () => {
+                        if (btn.classList.contains('seleccionado')) { btn.classList.remove('seleccionado'); ordenSeleccion = ordenSeleccion.filter(v => v !== opt); }
+                        else { btn.classList.add('seleccionado'); ordenSeleccion.push(opt); }
+                    };
+                    opcionesDiv.appendChild(btn);
+                });
+                ordenSeleccion = [];
+            } else {
+                sala.opciones.forEach((opt, idx) => {
+                    const btn = document.createElement('div');
+                    btn.className = 'opcion-btn'; btn.innerText = opt; btn.dataset.index = idx;
+                    btn.onclick = () => {
+                        document.querySelectorAll('#opcionesSala .opcion-btn').forEach(b => b.classList.remove('seleccionado'));
+                        btn.classList.add('seleccionado'); opcionSeleccionada = idx;
+                    };
+                    opcionesDiv.appendChild(btn);
+                });
+                opcionSeleccionada = null;
+            }
+            document.getElementById('btnComprobarSala').onclick = () => comprobarSala(sala);
+            const btnPista = document.getElementById('btnPistaSala');
+            if (btnPista) btnPista.onclick = () => { if (juego.pistas > 0) { juego.pistas--; document.getElementById('pistasTotales').innerText = juego.pistas; hablar(sala.pista); mostrarFeedback(sala.pista, 'info'); guardarProgreso(); } };
+        }
+
+        function comprobarSala(sala) {
+            if (juego.salasCompletadas.includes(sala.id)) return;
+            let correcto = false;
+            if (sala.tipo === 'orden') {
+                const ordenIndices = ordenSeleccion.map(v => sala.opciones.indexOf(v));
+                correcto = JSON.stringify(ordenIndices) === JSON.stringify(sala.respuesta);
+            } else {
+                correcto = (opcionSeleccionada === sala.correcta);
+            }
+            if (correcto) {
+                playSonido('acierto');
+                juego.salasCompletadas.push(sala.id);
+                if (sala.tipo === 'descubrimiento') { juego.descubrimientosCompletados++; juego.pistas += 1; juego.puntos += 5; }
+                else if (sala.tipo === 'desafio') { juego.desafiosCompletados++; juego.puntos += sala.puntos || 10; }
+                document.getElementById('puntosTotales').innerText = juego.puntos;
+                document.getElementById('pistasTotales').innerText = juego.pistas;
+                mostrarFeedback(sala.explicacion, 'correcto');
+                hablar('¡Correcto! ' + sala.explicacion);
+                document.getElementById('btnComprobarSala').disabled = true;
+                if (document.getElementById('btnPistaSala')) document.getElementById('btnPistaSala').disabled = true;
+                guardarProgreso();
+                renderMapa();
+            } else {
+                playSonido('error');
+                mostrarFeedback('❌ Incorrecto. Vuelve a intentarlo.', 'incorrecto');
+                hablar('Respuesta incorrecta.');
+            }
+        }
+
+        function mostrarFeedback(msg, tipo) {
+            const fb = document.getElementById('feedbackSala');
+            if (!fb) return;
+            fb.classList.remove('oculto');
+            fb.innerHTML = msg;
+            if (tipo === 'correcto') fb.style.borderLeftColor = '#7ed957';
+            else if (tipo === 'incorrecto') fb.style.borderLeftColor = '#ff6961';
+            else fb.style.borderLeftColor = '#f5b85b';
+        }
+
+        function renderPreguntaExamen() {
+            const cont = document.getElementById('examenContenedor');
+            if (!cont) return;
+            if (examenIndice >= examenPreguntasActuales.length) {
+                juego.salasCompletadas.push('exam');
+                juego.puntos += 100;
+                document.getElementById('puntosTotales').innerText = juego.puntos;
+                guardarProgreso();
+                cont.innerHTML = `
+                    <div class="diploma">
+                        <i class="fas fa-trophy"></i>
+                        <h2>🏅 ¡ENHORABUENA!</h2>
+                        <p>Has completado el Laberinto Psicopedagógico.</p>
+                        <p>Puntuación final: ${juego.puntos} ⭐</p>
+                        <div style="margin:20px 0;"><i class="fas fa-award" style="font-size:4rem;color:gold;"></i></div>
+                        <p style="font-size:1.5rem;">Diploma de Excelencia</p>
+                        <p>Máster en Psicopedagogía</p>
+                        <button id="volverMapaDiploma" class="btn">← Volver al mapa</button>
+                    </div>
+                `;
+                document.getElementById('volverMapaDiploma').onclick = volverMapa;
+                renderMapa();
+                return;
+            }
+            const p = examenPreguntasActuales[examenIndice];
+            let html = `<h3>Examen · ${examenIndice+1}/${examenPreguntasActuales.length}</h3>
+                        <div class="pregunta">${p.pregunta}</div>
+                        <div id="opcionesExamen" class="opciones"></div>
+                        <div id="feedbackExamen" class="feedback oculto"></div>
+                        <button id="btnResponderExamen">🔍 Responder</button>`;
+            cont.innerHTML = html;
+            const opcDiv = document.getElementById('opcionesExamen');
+            p.opciones.forEach((opt, i) => {
+                let btn = document.createElement('div');
+                btn.className = 'opcion-btn'; btn.innerText = opt; btn.dataset.index = i;
+                btn.onclick = () => { document.querySelectorAll('#opcionesExamen .opcion-btn').forEach(b => b.classList.remove('seleccionado')); btn.classList.add('seleccionado'); opcionSeleccionada = i; };
+                opcDiv.appendChild(btn);
+            });
+            document.getElementById('btnResponderExamen').onclick = () => {
+                if (opcionSeleccionada === undefined) { alert('Selecciona una opción'); return; }
+                if (opcionSeleccionada === p.correcta) {
+                    playSonido('acierto'); juego.puntos += 10; document.getElementById('puntosTotales').innerText = juego.puntos;
+                    mostrarFeedbackExamen('✅ Correcto. ' + p.explicacion, 'correcto');
+                    setTimeout(() => { examenIndice++; renderPreguntaExamen(); }, 1500);
+                } else {
+                    playSonido('error');
+                    mostrarFeedbackExamen('❌ Incorrecto. ' + p.explicacion, 'incorrecto');
+                }
+            };
+        }
+        function mostrarFeedbackExamen(msg, tipo) {
+            let fb = document.getElementById('feedbackExamen');
+            if (!fb) return;
+            fb.classList.remove('oculto'); fb.innerHTML = msg;
+            fb.style.borderLeftColor = tipo==='correcto'?'#7ed957':'#ff6961';
+        }
+
+        // ------------------------------------------------------------
+        //   GUARDADO / CARGA
+        // ------------------------------------------------------------
+        function guardarProgreso() { localStorage.setItem('laberintoPsicopedagogico', JSON.stringify(juego)); }
+        function cargarProgreso() {
+            let g = localStorage.getItem('laberintoPsicopedagogico');
+            if (g) { try { juego = JSON.parse(g); } catch(e) {} }
+            juego.puntos = juego.puntos || 0; juego.pistas = juego.pistas || 0;
+            juego.salasCompletadas = juego.salasCompletadas || [];
+            juego.descubrimientosCompletados = juego.descubrimientosCompletados || 0;
+            juego.desafiosCompletados = juego.desafiosCompletados || 0;
+            document.getElementById('puntosTotales').innerText = juego.puntos;
+            document.getElementById('pistasTotales').innerText = juego.pistas;
+        }
+        function reiniciarJuego() {
+            if (confirm('¿Reiniciar todo el progreso?')) {
+                localStorage.removeItem('laberintoPsicopedagogico');
+                juego = { puntos:0, pistas:0, salasCompletadas:[], descubrimientosCompletados:0, desafiosCompletados:0 };
+                document.getElementById('puntosTotales').innerText = 0;
+                document.getElementById('pistasTotales').innerText = 0;
+                renderMapa(); 
+                // Asegurar que estamos en el mapa (no en sala activa)
+                document.getElementById('mapaContainer').classList.remove('oculto');
+                document.getElementById('salaActivaContainer').classList.add('oculto');
+                guardarProgreso();
+            }
+        }
+
+        // ------------------------------------------------------------
+        //   INICIALIZACIÓN Y ENTRADA AL LABERINTO
+        // ------------------------------------------------------------
+        window.onload = function() {
+            // Mostrar portada, ocultar juego
+            document.getElementById('portadaContainer').classList.remove('oculto');
+            document.getElementById('juegoContainer').classList.add('oculto');
+            document.getElementById('recursosJuego').classList.add('oculto');
+
+            // Eventos de accesibilidad (siempre activos)
+            document.getElementById('selectorColor').addEventListener('change', e => aplicarTema(e.target.value));
+            document.getElementById('aumentarTexto').addEventListener('click', ()=>{ tamanoActual = Math.min(150, tamanoActual+10); actualizarTamanoTexto(); });
+            document.getElementById('disminuirTexto').addEventListener('click', ()=>{ tamanoActual = Math.max(70, tamanoActual-10); actualizarTamanoTexto(); });
+            document.getElementById('activarVoz').addEventListener('click', function(e) { vozActiva = !vozActiva; e.target.innerText = vozActiva ? '🔊 Desactivar' : '🔘 Activar'; if (vozActiva) hablar('Lector activado'); });
+            document.getElementById('reducirAnim').addEventListener('click', function() { document.body.classList.toggle('reducir-animaciones'); this.innerText = document.body.classList.contains('reducir-animaciones') ? 'Restaurar animaciones' : 'Reducir animaciones'; });
+            document.getElementById('modoEnfoque').addEventListener('click', function() { document.body.classList.toggle('modo-enfoque'); this.innerText = document.body.classList.contains('modo-enfoque') ? 'Desactivar enfoque' : 'Activar enfoque'; });
+            document.getElementById('restaurarDefaults').addEventListener('click', restaurarDefaults);
+
+            // Botón entrar
+            document.getElementById('btnEntrar').addEventListener('click', function() {
+                // Ocultar portada, mostrar juego y recursos
+                document.getElementById('portadaContainer').classList.add('oculto');
+                document.getElementById('juegoContainer').classList.remove('oculto');
+                document.getElementById('recursosJuego').classList.remove('oculto');
+                // Cargar progreso y renderizar mapa
+                cargarProgreso();
+                renderMapa();
+                volverMapa(); // Asegura que se vea el mapa y no una sala
+            });
+
+            // Botón volver mapa
+            document.getElementById('volverMapaBtn').addEventListener('click', volverMapa);
+            // Botón reiniciar
+            document.getElementById('reiniciarBtn').addEventListener('click', reiniciarJuego);
+        };
+    </script>
+</body>
+</html>
